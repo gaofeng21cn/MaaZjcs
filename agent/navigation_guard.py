@@ -63,6 +63,16 @@ def click_box(controller, detail):
     return controller.post_click(b.x + b.w // 2, b.y + b.h // 2).wait().succeeded
 
 
+def claim_home_gift(context, controller, frame):
+    claim = locate(context, 'HermesHomeGiftClaim', frame)
+    if not claim or not click_box(controller, claim):
+        raise RuntimeError('赫密斯谢礼的领取按钮无法确认')
+    time.sleep(1.2)
+    if locate(context, 'HermesHomeGift', _capture(controller)):
+        raise RuntimeError('赫密斯谢礼领取后未关闭，停止避免重复操作')
+    print('[页面复核] 已领取赫密斯免费谢礼', flush=True)
+
+
 class NavigationGuard(CustomAction):
     def run(self, context, argv):
         controller = ContextController(context)
@@ -70,9 +80,20 @@ class NavigationGuard(CustomAction):
         hosting_done = False
         story_clicks = 0
         gift_attempts = 0
+        profile_attempts = 0
         try:
             while time.monotonic() < deadline:
                 frame = _capture(controller)
+                if locate(context, 'DrawPlayerNumber', frame):
+                    profile_attempts += 1
+                    if profile_attempts > 2 or not controller.post_click(360, 1170).wait().succeeded:
+                        print('[页面复核] 玩家资料遮罩未关闭', flush=True)
+                        return False
+                    time.sleep(.8)
+                    continue
+                if locate(context, 'HermesHomeGift', frame):
+                    claim_home_gift(context, controller, frame)
+                    continue
                 # Require both a gift title and the offer's expiry/purchase
                 # description before touching the known blank corner. Never
                 # click the purchase button or dismiss an unknown dialog.
@@ -189,8 +210,23 @@ class StoreSearch(CustomAction):
     def run(self, context, argv):
         controller = ContextController(context)
         try:
-            if open_home_destination(context, controller, '商店'):
-                return True
+            for _ in range(2):
+                try:
+                    if open_home_destination(context, controller, '商店'):
+                        return True
+                    break
+                except RuntimeError:
+                    frame = _capture(controller)
+                    if not locate(context, 'HermesHomeGift', frame):
+                        raise
+                    claim_home_gift(context, controller, frame)
+                    opened = _capture(controller)
+                    if locate(context, 'Groceries', opened):
+                        return True
+                    if not locate(context, 'HomeCoordinatePage', opened):
+                        result = context.run_task('NavigationRecovery')
+                        if not result or not result.status.succeeded:
+                            return False
             for step in range(24):
                 frame = _capture(controller)
                 if not locate(context, 'GameAlreadyRunningMainTab', frame):

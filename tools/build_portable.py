@@ -35,8 +35,8 @@ stage.mkdir(parents=True, exist_ok=False)
 
 project_files = ('agent', 'resource', 'interface.json', 'README.md', 'CHANGELOG.md', 'LICENSE',
                  'THIRD-PARTY-NOTICES.md', 'tools/ensure_mumu_ready.py', 'tools/check_update.py',
-                 'tools/UpdateTitleHook.cs',
-                 '启动杖剑自动化.cmd', '检查更新.cmd')
+                 'tools/UpdateTitleHook.cs', 'tools/ScheduledCatchup.cs', 'tools/catchup_settings.py',
+                 '启动杖剑自动化.cmd', '检查更新.cmd', '定时补跑设置.cmd')
 local_runtime = ('libs', 'plugins', 'runtimes', 'MFAAvalonia.exe', 'MFAAvalonia.dll',
                  'MFAAvalonia.deps.json', 'MFAAvalonia.runtimeconfig.json', 'libloader.dll',
                  'DependencySetup_依赖库安装_win.bat')
@@ -57,7 +57,7 @@ for name in project_files if official_mfa else project_files + local_runtime:
 
 compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([str(compiler), '/nologo', '/target:library', '/codepage:65001',
-                '/out:MaaZjcs.UpdateTitleHook.dll', 'UpdateTitleHook.cs'],
+                '/out:MaaZjcs.UpdateTitleHook.dll', 'UpdateTitleHook.cs', 'ScheduledCatchup.cs'],
                cwd=stage / 'tools', check=True)
 
 shutil.copytree(ROOT / 'android' / 'licenses' / 'project', stage / 'licenses')
@@ -169,11 +169,11 @@ instance = {
 
 分发版所有任务默认未勾选，定时器、补跑和自动启动均已关闭。
 联动拼图禁止使用道具。购买素材、商店购买、公会捐赠等应先检查配置。
-需要定时运行时，请自行设置时间并开启定时器。
+需要定时运行时，请自行设置时间并开启定时器。需要补跑时，双击「定时补跑设置.cmd」打开开关；通过启动脚本打开 MFA 后生效。
 使用“启动游戏”自动开启模拟器时，请配置自己电脑上的 MuMu 路径和实例。
-“结束任务”关闭所有 MuMu 实例和 MuMu 主程序，非默认安装位置需配置对应路径。
+「结束任务」可选择保留 MuMu，或关闭所有 MuMu 实例及主程序。
 
-此包不包含模拟器、游戏和登录账号。此候选版仅列出官服资源。
+请自行安装模拟器及官服游戏，并登录自己的账号。
 请使用启动脚本启动，保留 portable、libs、agent、resource 等配套文件夹。
 原项目许可证见 LICENSE，随附运行环境许可证位于 portable 下。
 ''', encoding='utf-8-sig')

@@ -4,7 +4,7 @@ import numpy as np
 from types import SimpleNamespace
 from maa.custom_action import CustomAction
 from collab_activity import ContextController,_capture
-from navigation_guard import locate
+from navigation_guard import click_box, locate
 from energy_verified import read_ratio
 
 def rect(box):
@@ -326,10 +326,19 @@ class CommissionSafe(CustomAction):
         if not controller.post_click(bx+bw//2,by+bh//2).wait().succeeded:raise RuntimeError('托管启动失败')
         print(f'[委托] {kind} {title}：托管{values[0]}次，预计体力{cost}/{available}',flush=True)
         deadline=time.monotonic()+180
+        dialogue_steps = 0
         while time.monotonic()<deadline:
             time.sleep(3)
+            frame = _capture(controller)
+            dialogue = locate(ctx, 'Chat', frame)
+            if dialogue:
+                dialogue_steps += 1
+                if dialogue_steps > 12 or not click_box(controller, dialogue):
+                    raise RuntimeError('委托地图剧情未能推进')
+                print('[委托] 已推进地图剧情，继续核对托管进度', flush=True)
+                continue
             try:
-                progress,maximum,gear=map_tracker(ctx,_capture(controller))
+                progress,maximum,gear=map_tracker(ctx,frame)
                 if maximum==total and progress==total:break
             except RuntimeError:pass
         else:raise RuntimeError('托管未确认完成，停止且不切换页面')

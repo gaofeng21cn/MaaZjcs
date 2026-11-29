@@ -7,7 +7,7 @@
     "license": "MIT",
     "welcome": "欢迎使用 MaaZjcs!",
     "github": "https://github.com/long098sdo/MaaZjcs",
-    "version": "v1.02",
+    "version": "v1.04",
     "agent": {
         "child_exec": "python",
         "child_args": [
@@ -224,10 +224,20 @@
         {
             "name": "结束任务",
             "entry": "EndTask",
-            "description": "仅在希望自动关掉 MuMu 时勾选，并放在所有要运行的游戏任务后面。执行后会关闭所有 MuMu 实例及主程序，并核对是否关闭。若同时在其他实例运行游戏，建议取消勾选。"
+            "description": "放在任务队列末尾。关闭开关时，任务结束后保留 MuMu，适合错峰切号；打开时关闭所有 MuMu 实例及主程序。",
+            "option": ["结束后关闭MuMu"]
         }
     ],
     "option": {
+        "结束后关闭MuMu": {
+            "type": "switch",
+            "label": "结束后关闭 MuMu 实例",
+            "default_case": "Yes",
+            "cases": [
+                {"name":"Yes","label":"关闭所有实例","pipeline_override":{"EndTask":{"action":{"param":{"custom_action_param":{"close_instances":true}}}}}},
+                {"name":"No","label":"保留运行","pipeline_override":{"EndTask":{"action":{"param":{"custom_action_param":{"close_instances":false}}}}}}
+            ]
+        },
         "每日圣兽试炼": {
             "type":"switch","label":"圣兽试炼","default_case":"Yes",
             "cases":[

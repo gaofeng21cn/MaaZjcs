@@ -53,9 +53,9 @@ def role_key(context, controller):
         except ValueError:
             if time.monotonic() >= deadline:
                 raise
-    if not controller.post_click(360, 120).wait().succeeded:
+    navigation = context.run_task('NavigationRecovery')
+    if not navigation or not navigation.status.succeeded:
         raise ValueError('无法关闭角色资料')
-    time.sleep(1)
     if not hit(context, 'GameAlreadyRunningMainTab', _capture(controller)):
         raise ValueError('未确认已回到家园')
     return hashlib.sha256(player.encode()).hexdigest()

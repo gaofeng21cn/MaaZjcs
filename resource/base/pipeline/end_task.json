@@ -13,7 +13,7 @@
         "timeout": 120000,
         "focus": {
             "Node.Action.Succeeded": {
-                "content": "结束任务：已确认 MuMu 所有实例和主程序关闭",
+                "content": "结束任务：已按设置处理 MuMu 实例",
                 "display": [
                     "log"
                 ]

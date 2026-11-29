@@ -80,6 +80,12 @@ class ShutdownMuMu(CustomAction):
             param = json.loads(argv.custom_action_param or '{}')
             if not isinstance(param, dict):
                 raise RuntimeError('关闭参数无效')
+            close_instances = param.get('close_instances', True)
+            if not isinstance(close_instances, bool):
+                raise RuntimeError('关闭实例开关无效')
+            if not close_instances:
+                print('[结束任务] 已结束本轮任务，保留 MuMu 实例运行', flush=True)
+                return True
             cli = manager_path(param)
             if cli is None:
                 raise RuntimeError('未找到 MuMuManager.exe')

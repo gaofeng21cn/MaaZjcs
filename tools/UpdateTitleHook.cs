@@ -11,6 +11,7 @@ public static class StartupHook
     public static void Initialize()
     {
         new Thread(CheckForUpdate) { IsBackground = true }.Start();
+        new Thread(ScheduledCatchup.Run) { IsBackground = true }.Start();
     }
 
     private static void CheckForUpdate()
@@ -65,7 +66,7 @@ public static class StartupHook
         }
     }
 
-    private static object GetReadyModel(Type instances, Assembly assembly)
+    internal static object GetReadyModel(Type instances, Assembly assembly)
     {
         var lookup = instances.GetMethod("TryGetResolved", BindingFlags.Static | BindingFlags.Public);
         var modelType = assembly.GetType("MFAAvalonia.ViewModels.Windows.RootViewModel");

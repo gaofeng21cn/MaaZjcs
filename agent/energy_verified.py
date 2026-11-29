@@ -164,15 +164,51 @@ class EnergyVerifyConsumption(CustomAction):
 
 
 class EnergyWaitConsumption(CustomAction):
+    def resume_idle_collection(self, context, controller, frame, remaining, plan):
+        gear = context.run_recognition('AutoButton', frame)
+        if not gear or not gear.hit:
+            return False
+        box = gear.box
+        if not controller.post_click(box.x + box.w//2, box.y + box.h//2).wait().succeeded:
+            raise RuntimeError('无法打开托管面板复核')
+        time.sleep(.8)
+        panel = _capture(controller)
+        running = context.run_recognition('EndAutoPage', panel)
+        if running and running.hit:
+            if not controller.post_click(358, 1077).wait().succeeded:
+                raise RuntimeError('无法关闭运行中的托管面板')
+            return False
+        start = context.run_recognition('StartAutoPage', panel)
+        slider = read_slider(context, panel)
+        if not start or not start.hit or not slider:
+            raise RuntimeError('无法确认托管已结束，停止补采集')
+        count, unit, available = choose_slider(context, controller, panel, slider, None)
+        if count < 1 or unit != plan['unit'] or not remaining <= available <= remaining + 3:
+            raise RuntimeError('补采集前的体力和单次消耗不一致')
+        start = context.run_recognition('StartAutoPage', _capture(controller))
+        if not start or not start.hit:
+            raise RuntimeError('未再次确认开始托管按钮')
+        box = start.box
+        if not controller.post_click(box.x + box.w//2, box.y + box.h//2).wait().succeeded:
+            raise RuntimeError('补采集托管未启动')
+        print(f'[体力复核] 上轮托管已结束，确认剩{available}点，补采集{count}次', flush=True)
+        time.sleep(10)
+        return True
+
     def run(self,context,argv):
         plan=plans.get(argv.task_detail.task_id)
         if not plan: return False
         if plan['cost']==0:
             return True
+        controller = ContextController(context)
         deadline=time.monotonic()+180
+        last_remaining = None
+        unchanged = 0
+        resumed = False
         while time.monotonic()<deadline:
             try:
-                remaining,maximum=read_ratio(context,_capture(ContextController(context)),'EnergyMainNumbers')
+                frame = _capture(controller)
+                remaining,maximum=read_ratio(context,frame,'EnergyMainNumbers')
                 enough=plan['before']-remaining>=max(0,plan['cost']-3)
                 exhausted=not plan.get('all') or remaining<plan['unit']+3
                 if maximum==300 and enough and exhausted:
@@ -181,6 +217,20 @@ class EnergyWaitConsumption(CustomAction):
                 print(f'[体力复核] 采集未结束，当前剩{remaining}，继续等待不切页',flush=True)
             except RuntimeError:
                 print('[体力复核] 暂未读到体力，继续等待，不点击返回',flush=True)
+                time.sleep(10)
+                continue
+            unchanged = unchanged + 1 if remaining == last_remaining else 0
+            last_remaining = remaining
+            if (maximum == 300 and plan.get('all') and not resumed and unchanged >= 3
+                    and plan['unit'] + 3 <= remaining < plan['before']):
+                try:
+                    resumed = self.resume_idle_collection(context, controller, frame, remaining, plan)
+                    unchanged = 0
+                    if resumed:
+                        deadline = time.monotonic() + 180
+                except RuntimeError as error:
+                    print(f'[体力复核] {error}', flush=True)
+                    return False
             time.sleep(10)
         print('[体力复核] 延长等待3分钟仍未完成，停止而不切页',flush=True)
         return False
