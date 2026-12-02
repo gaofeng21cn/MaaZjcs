@@ -21,6 +21,8 @@ def read_commission_progress(ctx, frame, node, pipeline_override=None):
     pairs=[]
     for result in getattr(detail,'all_results',[]) if detail else []:
         value=re.sub(r'\s+','',str(getattr(result,'text','')))
+        if node == 'CommissionMapProgress':
+            value = re.sub(r'[.．。]$', '', value)
         match=re.fullmatch(r'(?:(?:当前数量|击杀数量|数量|量)[:：]?)?(\d{1,2})[/／](\d{1,2})',value)
         if match:pairs.append(tuple(map(int,match.groups())))
     if len(set(pairs))!=1:raise RuntimeError('委托进度无法唯一识别')

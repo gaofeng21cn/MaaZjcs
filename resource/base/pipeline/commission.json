@@ -16,7 +16,7 @@
  ,"CommissionMapCancel":{"recognition":{"type":"OCR","param":{"roi":[100,700,250,75],"expected":["^取消$"]}}}
  ,"CommissionAcquireChoice":{"recognition":{"type":"OCR","param":{"roi":[90,690,250,100],"expected":["前往获取"]}}}
  ,"CommissionMapGear":{"recognition":{"type":"TemplateMatch","param":{"roi":[242,820,60,230],"template":"button/auto_button.png","threshold":0.85}}}
- ,"CommissionMapProgress":{"recognition":{"type":"OCR","param":{"roi":[93,888,54,39],"only_rec":true,"expected":["^[0-9]+[/／][0-9]+$"]}}}
+ ,"CommissionMapProgress":{"recognition":{"type":"OCR","param":{"roi":[93,888,54,39],"only_rec":true,"expected":["^[0-9]{1,2}[/／][0-9]{1,2}[.．。]?$"]}}}
  ,"CommissionHostTitle":{"recognition":{"type":"OCR","param":{"roi":[260,395,200,70],"expected":["^托管$"]}}}
  ,"CommissionCollectHostTitle":{"recognition":{"type":"OCR","param":{"roi":[260,290,200,75],"expected":["^托管$"]}}}
  ,"CommissionHostProgress":{"recognition":{"type":"OCR","param":{"roi":[355,625,110,55],"expected":["[0-9]+[/／][0-9]+"]}}}

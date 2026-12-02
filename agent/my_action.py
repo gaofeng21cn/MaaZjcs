@@ -11,8 +11,10 @@ from guild_friendship import GuildFriendshipCollect
 from store_refresh import StoreRefresh
 from navigation_guard import NavigationGuard, StoreSearch, BoundedMapSwipe
 from material_quick import MaterialQuickDig
-from collab_activity import CollabBattleRunner, CollabPuzzleRunner, CollabPuzzleSolver, CollabEntryScan
+from material_purchase import MaterialPurchase
+from collab_activity import CollabBattleRunner, CollabPuzzleRunner, CollabPuzzleSolver, CollabEntryScan, CollabDailyGift
 AgentServer.register_custom_action('collab_entry_scan',CollabEntryScan())
+AgentServer.register_custom_action('collab_daily_gift', CollabDailyGift())
 from daily_activity import DailyActivityRunner
 from spooky_rewards import SpookyRewards
 from circuit_runner import CircuitRunner
@@ -50,6 +52,7 @@ from navigation_guard import FeileNotFound, FeileLeftEdge
 AgentServer.register_custom_action('feile_not_found', FeileNotFound())
 AgentServer.register_custom_action('feile_left_edge', FeileLeftEdge())
 AgentServer.register_custom_action('material_quick_dig', MaterialQuickDig())
+AgentServer.register_custom_action('material_purchase', MaterialPurchase())
 AgentServer.register_custom_action('collab_puzzle_solver', CollabPuzzleSolver())
 AgentServer.register_custom_action('collab_battle_runner', CollabBattleRunner())
 AgentServer.register_custom_action('collab_puzzle_runner', CollabPuzzleRunner())
@@ -407,62 +410,8 @@ class MyCustomAction(CustomAction):
         return True
 
 
-@AgentServer.custom_action("redeem_codes")
-class RedeemCodes(CustomAction):
-    """Split a user supplied list and redeem every unique non-empty code."""
-
-    def run(
-        self,
-        context: Context,
-        argv: CustomAction.RunArg,
-    ) -> bool:
-        try:
-            param = json.loads(argv.custom_action_param or "{}")
-        except json.JSONDecodeError:
-            print("[兑换码] 无法读取兑换码列表")
-            return False
-
-        raw_codes = str(param.get("codes", ""))
-        items = re.split(r"[\r\n,，;；]+", raw_codes)
-        codes = list(dict.fromkeys(code.strip() for code in items if code.strip()))
-
-        if not codes:
-            print("[兑换码] 列表为空，跳过任务")
-            return True
-
-        completed = 0
-        for index, code in enumerate(codes, start=1):
-            print(f"[兑换码] 正在处理第 {index}/{len(codes)} 个：{code}")
-
-            prepared = context.run_task("RedeemPrepare")
-            if not prepared or not prepared.status.succeeded:
-                print(f"[兑换码] 无法打开输入窗口，跳过：{code}")
-                context.run_task("RedeemCleanup")
-                continue
-
-            submitted = context.run_task(
-                "RedeemSubmit",
-                pipeline_override={
-                    "RedeemInputCode": {
-                        "action": {
-                            "param": {
-                                "input_text": code,
-                            }
-                        }
-                    }
-                },
-            )
-            if submitted and submitted.status.succeeded:
-                completed += 1
-                print(f"[兑换码] 已提交：{code}")
-            else:
-                print(f"[兑换码] 提交失败，继续下一个：{code}")
-
-            context.run_task("RedeemCleanup")
-
-        print(f"[兑换码] 批量处理结束，共提交 {completed}/{len(codes)} 个")
-        return completed == len(codes)
-
+from redeem_runner import RedeemCodes
+AgentServer.custom_action("redeem_codes")(RedeemCodes)
 
 from mumu_shutdown import ShutdownMuMu
 AgentServer.register_custom_action('shutdown_mumu', ShutdownMuMu())

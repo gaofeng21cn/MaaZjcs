@@ -24,7 +24,7 @@
     "CollabOpenLinked": {
         "recognition": { "type": "OCR", "param": { "roi": [0, 100, 720, 1040], "expected": ["联动活动","联动.*开启"] } },
         "action": { "type": "Click", "param": { "target_offset": [0, -35, 0, 100] } },
-        "next": ["CollabPreheat", "[JumpBack]CollabRunPuzzle", "[JumpBack]CollabRunBattle", "End"],
+        "next": ["CollabPreheat", "[JumpBack]CollabRunGift", "[JumpBack]CollabRunPuzzle", "[JumpBack]CollabRunBattle", "End"],
         "post_delay": 1800
     },
     "CollabPreheat": {
@@ -43,6 +43,23 @@
         "next": ["End"],
         "max_hit": 1,
         "timeout": 1200000
+    },
+    "CollabRunGift": {
+        "action": { "type": "Custom", "param": { "custom_action": "collab_daily_gift" } },
+        "next": ["End"],
+        "max_hit": 1
+    },
+    "CollabGiftEntry": {
+        "recognition": { "type": "OCR", "param": { "roi": [70, 770, 285, 210], "expected": ["^盟主的赠礼$"] } }
+    },
+    "CollabSlimeHub": {
+        "recognition": { "type": "OCR", "param": { "roi": [120, 780, 570, 355], "expected": ["暴风交易所", "魔力转盘", "鬼姬的裁缝铺"] } }
+    },
+    "CollabGiftPage": {
+        "recognition": { "type": "OCR", "param": { "roi": [35, 305, 365, 135], "expected": ["签到7日解锁联动伙伴", "^盟主的赠礼$"] } }
+    },
+    "CollabGiftClaim": {
+        "recognition": { "type": "OCR", "param": { "roi": [46, 479, 628, 556], "expected": ["^领取$"] } }
     },
     "CollabRunPuzzle": {
         "action": { "type": "Custom", "param": { "custom_action": "collab_puzzle_runner" } },
@@ -74,8 +91,14 @@
     "CollabBattleContent": {
         "recognition": { "type": "OCR", "param": { "roi": [0, 100, 720, 980], "expected": ["^[0-9]{2}[^0-9]", "挑战关卡", "后开放"] } }
     },
+    "CollabPuzzleEntry": {
+        "recognition": { "type": "OCR", "param": { "roi": [0, 780, 720, 405], "expected": ["^照片修复$", "^假日回忆$", "^拼图$", "^趣味拼图$"] } }
+    },
     "CollabPuzzleList": {
         "recognition": { "type": "OCR", "param": { "roi": [0, 20, 720, 100], "expected": ["剩余"] } }
+    },
+    "CollabSlimePuzzleBoard": {
+        "recognition": { "type": "OCR", "param": { "roi": [72, 26, 190, 48], "expected": ["^照片修复$"] } }
     },
     "CollabBattleEnter": {
         "recognition": { "type": "OCR", "param": { "roi": [150, 760, 420, 300], "expected": ["^进入$"] } }

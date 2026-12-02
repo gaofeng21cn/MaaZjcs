@@ -73,6 +73,13 @@ def claim_home_gift(context, controller, frame):
     print('[页面复核] 已领取赫密斯免费谢礼', flush=True)
 
 
+def close_visitor_letter(context, controller):
+    if not controller.post_click(72, 1218).wait().succeeded:
+        return False
+    time.sleep(.8)
+    return not locate(context, 'HomeVisitorLetter', _capture(controller))
+
+
 class NavigationGuard(CustomAction):
     def run(self, context, argv):
         controller = ContextController(context)
@@ -84,6 +91,33 @@ class NavigationGuard(CustomAction):
         try:
             while time.monotonic() < deadline:
                 frame = _capture(controller)
+                if locate(context, 'MaterialPurchaseDialog', frame):
+                    cancel = locate(context, 'CancelMaterialPurchase', frame)
+                    if not cancel or not click_box(controller, cancel):
+                        return False
+                    time.sleep(.8)
+                    if locate(context, 'MaterialPurchaseDialog', _capture(controller)):
+                        return False
+                    print('[页面复核] 已取消遗留的素材购买确认框', flush=True)
+                    continue
+                if locate(context, 'HomeVisitorLetter', frame):
+                    if not close_visitor_letter(context, controller):
+                        return False
+                    continue
+                if locate(context, 'RedeemDismissKeyboard', frame):
+                    cancel = locate(context, 'RedeemCancelDialog', frame)
+                    if cancel and click_box(controller, cancel):
+                        time.sleep(.55)
+                        if not locate(context, 'RedeemDismissKeyboard', _capture(controller)):
+                            continue
+                    return False
+                if locate(context, 'RedeemCloseUserPanel', frame) and locate(context, 'RedeemEnterDialog', frame):
+                    if not controller.post_click(360, 1060).wait().succeeded:
+                        return False
+                    time.sleep(.55)
+                    if locate(context, 'RedeemCloseUserPanel', _capture(controller)):
+                        return False
+                    continue
                 if locate(context, 'DrawPlayerNumber', frame):
                     profile_attempts += 1
                     if profile_attempts > 2 or not controller.post_click(360, 1170).wait().succeeded:
@@ -217,6 +251,10 @@ class StoreSearch(CustomAction):
                     break
                 except RuntimeError:
                     frame = _capture(controller)
+                    if locate(context, 'HomeVisitorLetter', frame):
+                        if not close_visitor_letter(context, controller):
+                            return False
+                        break
                     if not locate(context, 'HermesHomeGift', frame):
                         raise
                     claim_home_gift(context, controller, frame)
@@ -242,6 +280,10 @@ class StoreSearch(CustomAction):
                         if locate(context,'Groceries',opened):
                             print(f'[商店搜索] 第 {step + 1} 屏进入杂货商店，已复核页面',flush=True)
                             return True
+                        if locate(context, 'HomeVisitorLetter', opened):
+                            if not close_visitor_letter(context, controller):
+                                return False
+                            break
                         if not locate(context,'GameAlreadyRunningMainTab',opened):
                             print('[商店搜索] 点击后进入未知页面，停止避免误购',flush=True)
                             return False

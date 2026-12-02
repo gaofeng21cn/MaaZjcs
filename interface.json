@@ -7,7 +7,7 @@
     "license": "MIT",
     "welcome": "欢迎使用 MaaZjcs!",
     "github": "https://github.com/long098sdo/MaaZjcs",
-    "version": "v1.04",
+    "version": "v1.05",
     "agent": {
         "child_exec": "python",
         "child_args": [
@@ -92,7 +92,7 @@
         {
             "name": "使用素材",
             "entry": "Material",
-            "description": "先多选铁矿、金矿、精华或砂矿，程序逐种依次处理。每种的额外购买和使用方式独立：先按购买设置处理，再按默认次数开凿、用完库存或不使用。购买选 1 次或 2 次会消耗钻石（设置标示每次 60 钻）；不想花钻石请给各素材选不购买。开凿时会尝试开启快捷开凿。",
+            "description": "先多选铁矿、金矿、精华或砂矿，程序逐种依次处理。每种的额外购买和使用方式独立：先按购买设置处理，再按默认次数开凿、用完库存或不使用。额外购买可设 0–20 次，按当天已购补足。总价随次数上升，按游戏当前报价消耗钻石。开凿时会尝试开启快捷开凿。",
             "option": [
                 "素材多选",
                 "铁矿额外购买次数",
@@ -194,10 +194,11 @@
         },
         {
             "name": "使用兑换码",
-            "label": "使用兑换码（待开发中）",
+            "label": "使用兑换码",
             "entry": "RedeemCode",
-            "description": "在兑换码列表每行填写一个码，粘贴多行后检查录入内容。程序按顺序提交；显示已使用、过期或无效时继续处理后续兑换码。调试这一项时，可只勾选使用兑换码。",
+            "description": "勾选此任务后，可自动检查 TapTap 官方公告并兑换新码，手动列表也可继续使用。按角色记录已确认的兑换结果，当天结果不明的码不会反复提交。可随日常定时运行，也可只勾选此项测试。",
             "option": [
+                "自动获取官方兑换码",
                 "兑换码列表"
             ]
         },
@@ -215,10 +216,11 @@
         {
             "name": "联动活动",
             "entry": "CollabActivity",
-            "description": "分别启用联动拼图和联动战斗。拼图只移动拼图块并复核奖励；战斗按顺序检查普通和困难的可挑战关卡。活动名称和入口会轮换；新一期建议先单独运行确认识别效果。",
+            "description": "可分别启用盟主的赠礼、联动拼图和联动战斗。赠礼检查每日签到奖励；拼图只移动拼图块并复核奖励；战斗按顺序检查普通和困难的可挑战关卡。",
             "option": [
                 "联动拼图",
-                "联动战斗"
+                "联动战斗",
+                "盟主的赠礼"
             ]
         },
         {
@@ -583,117 +585,117 @@
         "铁矿额外购买次数": {
             "type": "select",
             "label": "铁矿额外购买",
-            "description": "每次购买5个；只允许购买实测为60钻/次的前两次。购买前会核对铁矿锤、数量和总价，任一不符即取消。",
+            "description": "设置今日铁矿锤购买总次数。每次获得5个；游戏价格随已购次数上涨，按当前报价购买。",
             "default_case": "0",
             "cases": [
-                {
-                    "name": "0", "label": "不购买",
-                    "pipeline_override": {
-                        "BuyIronMaterial": { "enabled": false },
-                        "DigIron": { "max_hit": 10 }
-                    }
-                },
-                {
-                    "name": "1", "label": "购买1次（60钻）",
-                    "pipeline_override": {
-                        "BuyIronMaterial": { "enabled": true, "next": ["ConfirmIronMaterialOne", "CancelMaterialPurchase"] },
-                        "DigIron": { "max_hit": 15 }
-                    }
-                },
-                {
-                    "name": "2", "label": "购买2次（共120钻）",
-                    "pipeline_override": {
-                        "BuyIronMaterial": { "enabled": true, "next": ["IncreaseIronMaterialPurchaseToTwo"] },
-                        "DigIron": { "max_hit": 20 }
-                    }
-                }
+                {"name": "0", "label": "不购买", "pipeline_override": {"BuyIronMaterial": {"enabled": false}, "DigIron": {"max_hit": 10}}},
+                {"name": "1", "label": "今日买满 1 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 1}}}}, "DigIron": {"max_hit": 15}}},
+                {"name": "2", "label": "今日买满 2 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 2}}}}, "DigIron": {"max_hit": 20}}},
+                {"name": "3", "label": "今日买满 3 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 3}}}}, "DigIron": {"max_hit": 25}}},
+                {"name": "4", "label": "今日买满 4 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 4}}}}, "DigIron": {"max_hit": 30}}},
+                {"name": "5", "label": "今日买满 5 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 5}}}}, "DigIron": {"max_hit": 35}}},
+                {"name": "6", "label": "今日买满 6 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 6}}}}, "DigIron": {"max_hit": 40}}},
+                {"name": "7", "label": "今日买满 7 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 7}}}}, "DigIron": {"max_hit": 45}}},
+                {"name": "8", "label": "今日买满 8 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 8}}}}, "DigIron": {"max_hit": 50}}},
+                {"name": "9", "label": "今日买满 9 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 9}}}}, "DigIron": {"max_hit": 55}}},
+                {"name": "10", "label": "今日买满 10 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 10}}}}, "DigIron": {"max_hit": 60}}},
+                {"name": "11", "label": "今日买满 11 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 11}}}}, "DigIron": {"max_hit": 65}}},
+                {"name": "12", "label": "今日买满 12 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 12}}}}, "DigIron": {"max_hit": 70}}},
+                {"name": "13", "label": "今日买满 13 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 13}}}}, "DigIron": {"max_hit": 75}}},
+                {"name": "14", "label": "今日买满 14 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 14}}}}, "DigIron": {"max_hit": 80}}},
+                {"name": "15", "label": "今日买满 15 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 15}}}}, "DigIron": {"max_hit": 85}}},
+                {"name": "16", "label": "今日买满 16 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 16}}}}, "DigIron": {"max_hit": 90}}},
+                {"name": "17", "label": "今日买满 17 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 17}}}}, "DigIron": {"max_hit": 95}}},
+                {"name": "18", "label": "今日买满 18 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 18}}}}, "DigIron": {"max_hit": 100}}},
+                {"name": "19", "label": "今日买满 19 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 19}}}}, "DigIron": {"max_hit": 105}}},
+                {"name": "20", "label": "今日买满 20 次", "pipeline_override": {"BuyIronMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "铁矿锤", "target": 20}}}}, "DigIron": {"max_hit": 110}}}
             ]
         },
         "金矿额外购买次数": {
             "type": "select",
             "label": "金矿额外购买",
-            "description": "每次购买5个；只允许购买实测为60钻/次的前两次。购买前会核对金矿镐、数量和总价，任一不符即取消。",
+            "description": "设置今日金矿镐购买总次数。每次获得5个；游戏价格随已购次数上涨，按当前报价购买。",
             "default_case": "0",
             "cases": [
-                {
-                    "name": "0", "label": "不购买",
-                    "pipeline_override": {
-                        "BuyGoldMaterial": { "enabled": false },
-                        "DigGold": { "max_hit": 10 }
-                    }
-                },
-                {
-                    "name": "1", "label": "购买1次（60钻）",
-                    "pipeline_override": {
-                        "BuyGoldMaterial": { "enabled": true, "next": ["ConfirmGoldMaterialOne", "CancelMaterialPurchase"] },
-                        "DigGold": { "max_hit": 15 }
-                    }
-                },
-                {
-                    "name": "2", "label": "购买2次（共120钻）",
-                    "pipeline_override": {
-                        "BuyGoldMaterial": { "enabled": true, "next": ["IncreaseGoldMaterialPurchaseToTwo"] },
-                        "DigGold": { "max_hit": 20 }
-                    }
-                }
+                {"name": "0", "label": "不购买", "pipeline_override": {"BuyGoldMaterial": {"enabled": false}, "DigGold": {"max_hit": 10}}},
+                {"name": "1", "label": "今日买满 1 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 1}}}}, "DigGold": {"max_hit": 15}}},
+                {"name": "2", "label": "今日买满 2 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 2}}}}, "DigGold": {"max_hit": 20}}},
+                {"name": "3", "label": "今日买满 3 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 3}}}}, "DigGold": {"max_hit": 25}}},
+                {"name": "4", "label": "今日买满 4 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 4}}}}, "DigGold": {"max_hit": 30}}},
+                {"name": "5", "label": "今日买满 5 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 5}}}}, "DigGold": {"max_hit": 35}}},
+                {"name": "6", "label": "今日买满 6 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 6}}}}, "DigGold": {"max_hit": 40}}},
+                {"name": "7", "label": "今日买满 7 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 7}}}}, "DigGold": {"max_hit": 45}}},
+                {"name": "8", "label": "今日买满 8 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 8}}}}, "DigGold": {"max_hit": 50}}},
+                {"name": "9", "label": "今日买满 9 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 9}}}}, "DigGold": {"max_hit": 55}}},
+                {"name": "10", "label": "今日买满 10 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 10}}}}, "DigGold": {"max_hit": 60}}},
+                {"name": "11", "label": "今日买满 11 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 11}}}}, "DigGold": {"max_hit": 65}}},
+                {"name": "12", "label": "今日买满 12 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 12}}}}, "DigGold": {"max_hit": 70}}},
+                {"name": "13", "label": "今日买满 13 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 13}}}}, "DigGold": {"max_hit": 75}}},
+                {"name": "14", "label": "今日买满 14 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 14}}}}, "DigGold": {"max_hit": 80}}},
+                {"name": "15", "label": "今日买满 15 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 15}}}}, "DigGold": {"max_hit": 85}}},
+                {"name": "16", "label": "今日买满 16 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 16}}}}, "DigGold": {"max_hit": 90}}},
+                {"name": "17", "label": "今日买满 17 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 17}}}}, "DigGold": {"max_hit": 95}}},
+                {"name": "18", "label": "今日买满 18 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 18}}}}, "DigGold": {"max_hit": 100}}},
+                {"name": "19", "label": "今日买满 19 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 19}}}}, "DigGold": {"max_hit": 105}}},
+                {"name": "20", "label": "今日买满 20 次", "pipeline_override": {"BuyGoldMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "金矿镐", "target": 20}}}}, "DigGold": {"max_hit": 110}}}
             ]
         },
         "精华额外购买次数": {
             "type": "select",
             "label": "精华额外购买",
-            "description": "每次购买5个；只允许购买实测为60钻/次的前两次。购买前会核对陈旧拳套、数量和总价，任一不符即取消。",
+            "description": "设置今日陈旧拳套购买总次数。每次获得5个；游戏价格随已购次数上涨，按当前报价购买。",
             "default_case": "0",
             "cases": [
-                {
-                    "name": "0", "label": "不购买",
-                    "pipeline_override": {
-                        "BuyMonsterMaterial": { "enabled": false },
-                        "DigMonster": { "max_hit": 10 }
-                    }
-                },
-                {
-                    "name": "1", "label": "购买1次（60钻）",
-                    "pipeline_override": {
-                        "BuyMonsterMaterial": { "enabled": true, "next": ["ConfirmMonsterMaterialOne", "CancelMaterialPurchase"] },
-                        "DigMonster": { "max_hit": 15 }
-                    }
-                },
-                {
-                    "name": "2", "label": "购买2次（共120钻）",
-                    "pipeline_override": {
-                        "BuyMonsterMaterial": { "enabled": true, "next": ["IncreaseMonsterMaterialPurchaseToTwo"] },
-                        "DigMonster": { "max_hit": 20 }
-                    }
-                }
+                {"name": "0", "label": "不购买", "pipeline_override": {"BuyMonsterMaterial": {"enabled": false}, "DigMonster": {"max_hit": 10}}},
+                {"name": "1", "label": "今日买满 1 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 1}}}}, "DigMonster": {"max_hit": 15}}},
+                {"name": "2", "label": "今日买满 2 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 2}}}}, "DigMonster": {"max_hit": 20}}},
+                {"name": "3", "label": "今日买满 3 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 3}}}}, "DigMonster": {"max_hit": 25}}},
+                {"name": "4", "label": "今日买满 4 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 4}}}}, "DigMonster": {"max_hit": 30}}},
+                {"name": "5", "label": "今日买满 5 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 5}}}}, "DigMonster": {"max_hit": 35}}},
+                {"name": "6", "label": "今日买满 6 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 6}}}}, "DigMonster": {"max_hit": 40}}},
+                {"name": "7", "label": "今日买满 7 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 7}}}}, "DigMonster": {"max_hit": 45}}},
+                {"name": "8", "label": "今日买满 8 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 8}}}}, "DigMonster": {"max_hit": 50}}},
+                {"name": "9", "label": "今日买满 9 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 9}}}}, "DigMonster": {"max_hit": 55}}},
+                {"name": "10", "label": "今日买满 10 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 10}}}}, "DigMonster": {"max_hit": 60}}},
+                {"name": "11", "label": "今日买满 11 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 11}}}}, "DigMonster": {"max_hit": 65}}},
+                {"name": "12", "label": "今日买满 12 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 12}}}}, "DigMonster": {"max_hit": 70}}},
+                {"name": "13", "label": "今日买满 13 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 13}}}}, "DigMonster": {"max_hit": 75}}},
+                {"name": "14", "label": "今日买满 14 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 14}}}}, "DigMonster": {"max_hit": 80}}},
+                {"name": "15", "label": "今日买满 15 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 15}}}}, "DigMonster": {"max_hit": 85}}},
+                {"name": "16", "label": "今日买满 16 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 16}}}}, "DigMonster": {"max_hit": 90}}},
+                {"name": "17", "label": "今日买满 17 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 17}}}}, "DigMonster": {"max_hit": 95}}},
+                {"name": "18", "label": "今日买满 18 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 18}}}}, "DigMonster": {"max_hit": 100}}},
+                {"name": "19", "label": "今日买满 19 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 19}}}}, "DigMonster": {"max_hit": 105}}},
+                {"name": "20", "label": "今日买满 20 次", "pipeline_override": {"BuyMonsterMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "陈旧拳套", "target": 20}}}}, "DigMonster": {"max_hit": 110}}}
             ]
         },
         "砂矿额外购买次数": {
             "type": "select",
             "label": "砂矿额外购买",
-            "description": "每次购买5个；只允许购买实测为60钻/次的前两次。购买前会核对砂矿铲、数量和总价，任一不符即取消。",
+            "description": "设置今日砂矿铲购买总次数。每次获得5个；游戏价格随已购次数上涨，按当前报价购买。",
             "default_case": "0",
             "cases": [
-                {
-                    "name": "0", "label": "不购买",
-                    "pipeline_override": {
-                        "BuyGravelMaterial": { "enabled": false },
-                        "DigGravel": { "max_hit": 10 }
-                    }
-                },
-                {
-                    "name": "1", "label": "购买1次（60钻）",
-                    "pipeline_override": {
-                        "BuyGravelMaterial": { "enabled": true, "next": ["ConfirmGravelMaterialOne", "CancelMaterialPurchase"] },
-                        "DigGravel": { "max_hit": 15 }
-                    }
-                },
-                {
-                    "name": "2", "label": "购买2次（共120钻）",
-                    "pipeline_override": {
-                        "BuyGravelMaterial": { "enabled": true, "next": ["IncreaseGravelMaterialPurchaseToTwo"] },
-                        "DigGravel": { "max_hit": 20 }
-                    }
-                }
+                {"name": "0", "label": "不购买", "pipeline_override": {"BuyGravelMaterial": {"enabled": false}, "DigGravel": {"max_hit": 10}}},
+                {"name": "1", "label": "今日买满 1 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 1}}}}, "DigGravel": {"max_hit": 15}}},
+                {"name": "2", "label": "今日买满 2 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 2}}}}, "DigGravel": {"max_hit": 20}}},
+                {"name": "3", "label": "今日买满 3 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 3}}}}, "DigGravel": {"max_hit": 25}}},
+                {"name": "4", "label": "今日买满 4 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 4}}}}, "DigGravel": {"max_hit": 30}}},
+                {"name": "5", "label": "今日买满 5 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 5}}}}, "DigGravel": {"max_hit": 35}}},
+                {"name": "6", "label": "今日买满 6 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 6}}}}, "DigGravel": {"max_hit": 40}}},
+                {"name": "7", "label": "今日买满 7 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 7}}}}, "DigGravel": {"max_hit": 45}}},
+                {"name": "8", "label": "今日买满 8 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 8}}}}, "DigGravel": {"max_hit": 50}}},
+                {"name": "9", "label": "今日买满 9 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 9}}}}, "DigGravel": {"max_hit": 55}}},
+                {"name": "10", "label": "今日买满 10 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 10}}}}, "DigGravel": {"max_hit": 60}}},
+                {"name": "11", "label": "今日买满 11 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 11}}}}, "DigGravel": {"max_hit": 65}}},
+                {"name": "12", "label": "今日买满 12 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 12}}}}, "DigGravel": {"max_hit": 70}}},
+                {"name": "13", "label": "今日买满 13 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 13}}}}, "DigGravel": {"max_hit": 75}}},
+                {"name": "14", "label": "今日买满 14 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 14}}}}, "DigGravel": {"max_hit": 80}}},
+                {"name": "15", "label": "今日买满 15 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 15}}}}, "DigGravel": {"max_hit": 85}}},
+                {"name": "16", "label": "今日买满 16 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 16}}}}, "DigGravel": {"max_hit": 90}}},
+                {"name": "17", "label": "今日买满 17 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 17}}}}, "DigGravel": {"max_hit": 95}}},
+                {"name": "18", "label": "今日买满 18 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 18}}}}, "DigGravel": {"max_hit": 100}}},
+                {"name": "19", "label": "今日买满 19 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 19}}}}, "DigGravel": {"max_hit": 105}}},
+                {"name": "20", "label": "今日买满 20 次", "pipeline_override": {"BuyGravelMaterial": {"enabled": true, "action": {"param": {"custom_action_param": {"title": "砂矿铲", "target": 20}}}}, "DigGravel": {"max_hit": 110}}}
             ]
         },
         "铁矿使用方式": {
@@ -1016,6 +1018,16 @@
                 }
             }
         },
+        "盟主的赠礼": {
+            "type": "switch",
+            "label": "3. 盟主的赠礼（每日领取）",
+            "description": "打开联动签到页，只领取当天显示可领取的奖励。已领取或还未开放时跳过。",
+            "default_case": "Yes",
+            "cases": [
+                { "name": "Yes", "label": "自动领取", "pipeline_override": { "CollabRunGift": { "enabled": true } } },
+                { "name": "No", "label": "跳过", "pipeline_override": { "CollabRunGift": { "enabled": false } } }
+            ]
+        },
         "联动战斗": {
             "type": "switch",
             "label": "2. 战斗",
@@ -1034,6 +1046,16 @@
             "cases": [
                 { "name": "Yes", "label": "自动拼图", "pipeline_override": { "CollabRunPuzzle": { "enabled": true } } },
                 { "name": "No", "label": "跳过", "pipeline_override": { "CollabRunPuzzle": { "enabled": false } } }
+            ]
+        },
+        "自动获取官方兑换码": {
+            "type": "switch",
+            "label": "自动获取并兑换官方新码",
+            "description": "本任务执行时每天检查一次 TapTap 官方公告，将正文中明确标注的新码与手动列表合并后兑换。关掉后仅处理手动列表。",
+            "default_case": "No",
+            "cases": [
+                {"name":"Yes","label":"开启","pipeline_override":{"RedeemBatch":{"action":{"param":{"custom_action_param":{"auto_official":true}}}}}},
+                {"name":"No","label":"关闭","pipeline_override":{"RedeemBatch":{"action":{"param":{"custom_action_param":{"auto_official":false}}}}}}
             ]
         },
         "兑换码列表": {

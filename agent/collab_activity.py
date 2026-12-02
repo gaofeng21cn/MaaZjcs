@@ -7,6 +7,7 @@ import traceback
 
 import numpy as np
 from maa.custom_action import CustomAction
+from puzzle_strategy import swap_plan
 
 
 class ContextController:
@@ -262,8 +263,113 @@ class CollabEntryScan(CustomAction):
             return False
 
 
+class CollabDailyGift(CustomAction):
+    """Collect one visible sign-in reward and confirm the in-game state."""
+
+    def run(self, context, argv):
+        controller = ContextController(context)
+        try:
+            entry = _wait_recognition(context, 'CollabGiftEntry', 4)
+            if not entry:
+                hub = context.run_recognition('CollabSlimeHub', _capture(controller))
+                if hub and hub.hit:
+                    raise RuntimeError('当前联动的赠礼入口未能确认')
+                print('[盟主的赠礼] 本期未识别到赠礼入口，跳过', flush=True)
+                return True
+            box = entry.box
+            if not controller.post_click(box.x + box.w // 2, box.y + box.h // 2 - 27).wait().succeeded:
+                raise RuntimeError('无法打开赠礼页')
+            if not _wait_recognition(context, 'CollabGiftPage', 8):
+                raise RuntimeError('未确认赠礼页')
+            claim = _wait_recognition(context, 'CollabGiftClaim', 2)
+            if claim:
+                if not _click_box(controller, claim.box):
+                    raise RuntimeError('未能点击领取')
+                if not self.verify_claim(context, controller):
+                    raise RuntimeError('点击后未能确认奖励已领取')
+                print('[盟主的赠礼] 已领取并复核', flush=True)
+            else:
+                if not _wait_recognition(context, 'CollabGiftPage', 2):
+                    raise RuntimeError('检查可领取奖励时离开赠礼页')
+                print('[盟主的赠礼] 今日无待领取奖励', flush=True)
+            if not controller.post_click(72, 1218).wait().succeeded:
+                raise RuntimeError('无法退出赠礼页')
+            if not _wait_recognition(context, 'CollabGiftEntry', 8):
+                raise RuntimeError('未确认返回联动主页')
+            return True
+        except RuntimeError as error:
+            print(f'[盟主的赠礼] {error}', flush=True)
+            return False
+
+    def verify_claim(self, context, controller):
+        deadline = time.monotonic() + 10
+        clear_reads = 0
+        reward_closed = False
+        while time.monotonic() < deadline:
+            time.sleep(.55)
+            frame = _capture(controller)
+            reward = context.run_recognition('ReceivePrize', frame)
+            if reward and reward.hit:
+                if not reward_closed:
+                    if not _click_box(controller, reward.box):
+                        return False
+                    reward_closed = True
+                clear_reads = 0
+                continue
+            page = context.run_recognition('CollabGiftPage', frame)
+            claim = context.run_recognition('CollabGiftClaim', frame)
+            clear_reads = clear_reads + 1 if page and page.hit and not (claim and claim.hit) else 0
+            if clear_reads >= 2:
+                return True
+        return False
+
+
 class CollabPuzzleSolver(CustomAction):
     """Solve a picture by swaps only; never touches the item-completion button."""
+
+    def solve_photo(self, context, controller, mode):
+        if mode not in (0, 1, 2):
+            raise RuntimeError('未确认照片修复难度')
+        cols, rows = ((2, 3), (3, 4), (4, 6))[mode]
+        xs = np.linspace(93, 627, cols + 1).round().astype(int)
+        ys = np.linspace(156, 913, rows + 1).round().astype(int)
+        count = cols * rows
+        height = (min(np.diff(ys)) - 28) // 5
+        width = (min(np.diff(xs)) - 28) // 5
+
+        def tile_vectors(image):
+            tiles = []
+            for index in range(count):
+                row, col = divmod(index, cols)
+                x, y = xs[col] + 14, ys[row] + 14
+                tiles.append(image[y:y+5*height:5, x:x+5*width:5, :3].ravel())
+            vectors = np.array(tiles, dtype=float)
+            vectors -= vectors.mean(axis=1, keepdims=True)
+            return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1)
+
+        # The magnifier reveals the reference artwork without spending an item.
+        if not controller.post_click(407, 107).wait().succeeded:
+            return False
+        time.sleep(.7)
+        preview = _capture(controller)
+        if not controller.post_click(407, 107).wait().succeeded:
+            return False
+        time.sleep(.7)
+        scores = tile_vectors(_capture(controller)) @ tile_vectors(preview).T
+        ranking = np.argsort(scores, axis=1)
+        best = ranking[:, -1]
+        index = np.arange(count)
+        expected = list(range(count))
+        if (sorted(best.tolist()) != expected or min(scores[index, best]) < .78
+                or min(scores[index, best] - scores[index, ranking[:, -2]]) < .06):
+            raise RuntimeError('无法唯一核对预览图和当前拼图的对应关系')
+        for source, target in swap_plan(best.tolist(), expected):
+            for cell in (source, target):
+                if not controller.post_click(*_cell_center(xs, ys, cell)).wait().succeeded:
+                    return False
+                time.sleep(.35)
+            time.sleep(.5)
+        return _finish_puzzle(context, mode=mode)
 
     def run(self, context, argv) -> bool:
         controller = ContextController(context)
@@ -277,6 +383,9 @@ class CollabPuzzleSolver(CustomAction):
             reward = context.run_recognition("CollabPuzzleReward", initial)
             if reward and reward.hit:
                 return _finish_puzzle(context, mode=mode)
+            photo_board = context.run_recognition('CollabSlimePuzzleBoard', initial)
+            if photo_board and photo_board.hit:
+                return self.solve_photo(context, controller, mode)
             if mode in (0,1,2):
                 columns,rows=((2,3),(3,4),(4,6))[mode]
                 resume_xs=np.linspace(93,626,columns+1).round().astype(int).tolist()
@@ -483,14 +592,37 @@ class CollabBattleRunner(CustomAction):
                         return False
                     if not _click_box(controller, enter.box):
                         return False
-                    start = _wait_recognition(context, "CollabBattleStart", 8)
-                    if not start:
+                    start = None
+                    story_steps = 0
+                    returned_to_map = False
+                    deadline = time.monotonic() + 85
+                    while time.monotonic() < deadline:
+                        frame = _capture(controller)
+                        start = context.run_recognition('CollabBattleStart', frame)
+                        if start and start.hit:
+                            break
+                        dialogue = context.run_recognition('Chat', frame)
+                        if dialogue and dialogue.hit:
+                            story_steps += 1
+                            if story_steps > 60 or not _click_box(controller, dialogue.box):
+                                raise RuntimeError('联动关卡剧情未能推进')
+                        elif story_steps:
+                            stage_map = context.run_recognition('CollabBattleMap', frame)
+                            if stage_map and stage_map.hit:
+                                returned_to_map = True
+                                break
+                        time.sleep(.65)
+                    if returned_to_map:
+                        print('[联动战斗] 已推进剧情并返回地图，继续核对可挑战关卡', flush=True)
+                        continue
+                    if not start or not start.hit:
                         print("[联动战斗] 未找到开始战斗按钮", flush=True)
                         return False
                     if not _click_box(controller, start.box):
                         return False
 
                     result = None
+                    story_steps = 0
                     deadline = time.monotonic() + 180
                     while time.monotonic() < deadline:
                         shot = _capture(controller)
@@ -503,6 +635,16 @@ class CollabBattleRunner(CustomAction):
                         if failed and failed.hit:
                             result = "failed"
                             break
+                        dialogue = context.run_recognition('Chat', shot)
+                        if dialogue and dialogue.hit:
+                            story_steps += 1
+                            if story_steps > 60 or not _click_box(controller, dialogue.box):
+                                raise RuntimeError('战后剧情未能推进')
+                        elif story_steps:
+                            stage_map = context.run_recognition('CollabBattleMap', shot)
+                            if stage_map and stage_map.hit:
+                                result = 'map'
+                                break
                         time.sleep(1.2)
                     if result is None:
                         print("[联动战斗] 3分钟内未识别到战斗结果", flush=True)
@@ -513,6 +655,9 @@ class CollabBattleRunner(CustomAction):
                         print(f"[联动战斗] {label}难度当前关卡未通过，停止继续挑战", flush=True)
                         all_passed = False
                         break
+                    if result == 'map':
+                        print('[联动战斗] 已推进战后剧情并返回地图，继续核对可挑战关卡', flush=True)
+                        continue
                     total += 1
                     print(f"[联动战斗] 已完成第 {total} 个可挑战关卡", flush=True)
                     time.sleep(1.0)
@@ -542,17 +687,31 @@ class CollabPuzzleRunner(CustomAction):
     def run(self, context, argv) -> bool:
         controller = ContextController(context)
         try:
-            if not controller.post_click(230, 1130).wait().succeeded:
-                return False
-            time.sleep(1.5)
+            entry = _wait_recognition(context, 'CollabPuzzleEntry', 8)
+            if not entry:
+                raise RuntimeError('未找到拼图入口')
+            box = entry.box
+            # The clickable artwork sits immediately above its title ribbon.
+            if not controller.post_click(box.x + box.w // 2, box.y - 24).wait().succeeded:
+                raise RuntimeError('无法打开拼图入口')
+            if not _wait_recognition(context, 'CollabPuzzleList', 12):
+                raise RuntimeError('点击拼图入口后未确认拼图列表')
             completed = 0
             for _ in range(12):
                 marker = _scan_available(context, "CollabPuzzleAvailable", "CollabPuzzleList", "CollabPuzzleList")
                 if not marker or not marker.hit:
-                    controller.post_click(42, 1220).wait()
-                    time.sleep(0.8)
-                    print(f"[联动拼图] 已无新拼图，本次完成 {completed} 个难度", flush=True)
-                    return True
+                    for _ in range(3):
+                        frame = _capture(controller)
+                        page = context.run_recognition('CollabPuzzleList', frame)
+                        if not page or not page.hit:
+                            break
+                        back = context.run_recognition('LeaveCurrentPage', frame)
+                        if not back or not back.hit or not _click_box(controller, back.box):
+                            break
+                        if _wait_recognition(context, 'CollabPuzzleEntry', 3):
+                            print(f"[联动拼图] 已无新拼图，本次完成 {completed} 个难度", flush=True)
+                            return True
+                    raise RuntimeError('退出拼图列表后未确认联动主页')
 
                 # The marker is at the card's upper-right; tap the card body.
                 card_x = max(80, min(640, marker.box.x + marker.box.w // 2 - 95))
@@ -567,7 +726,8 @@ class CollabPuzzleRunner(CustomAction):
                         context.run_action('NavigationRecovery')
                         return False
                     completed += 1
-                controller.post_click(42, 1220).wait()
+                if not controller.post_click(72, 1218).wait().succeeded:
+                    raise RuntimeError('未能退出当前拼图')
                 time.sleep(1.0)
 
             print("[联动拼图] 达到安全处理上限，停止避免重复操作", flush=True)

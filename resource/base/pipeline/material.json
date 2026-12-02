@@ -208,180 +208,24 @@
         "post_delay": 5000
     },
     "BuyIronMaterial": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [686,44,16,16] }
-        },
-        "next": ["ConfirmIronMaterialOne", "CancelMaterialPurchase"],
+        "action": {"type":"Custom","param":{"custom_action":"material_purchase","custom_action_param":{"title":"铁矿锤","target":0}}},
         "enabled": false,
-        "post_delay": 1000,
         "max_hit": 1
     },
     "BuyGoldMaterial": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [686,44,16,16] }
-        },
-        "next": ["ConfirmGoldMaterialOne", "CancelMaterialPurchase"],
+        "action": {"type":"Custom","param":{"custom_action":"material_purchase","custom_action_param":{"title":"金矿镐","target":0}}},
         "enabled": false,
-        "post_delay": 1000,
         "max_hit": 1
     },
     "BuyMonsterMaterial": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [686,44,16,16] }
-        },
-        "next": ["ConfirmMonsterMaterialOne", "CancelMaterialPurchase"],
+        "action": {"type":"Custom","param":{"custom_action":"material_purchase","custom_action_param":{"title":"陈旧拳套","target":0}}},
         "enabled": false,
-        "post_delay": 1000,
         "max_hit": 1
     },
     "BuyGravelMaterial": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [686,44,16,16] }
-        },
-        "next": ["ConfirmGravelMaterialOne", "CancelMaterialPurchase"],
+        "action": {"type":"Custom","param":{"custom_action":"material_purchase","custom_action_param":{"title":"砂矿铲","target":0}}},
         "enabled": false,
-        "post_delay": 1000,
         "max_hit": 1
-    },
-    "IncreaseIronMaterialPurchaseToTwo": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [528,688,16,16] }
-        },
-        "next": ["ConfirmIronMaterialTwo", "CancelMaterialPurchase"],
-        "post_delay": 500
-    },
-    "IncreaseGoldMaterialPurchaseToTwo": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [528,688,16,16] }
-        },
-        "next": ["ConfirmGoldMaterialTwo", "CancelMaterialPurchase"],
-        "post_delay": 500
-    },
-    "IncreaseMonsterMaterialPurchaseToTwo": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [528,688,16,16] }
-        },
-        "next": ["ConfirmMonsterMaterialTwo", "CancelMaterialPurchase"],
-        "post_delay": 500
-    },
-    "IncreaseGravelMaterialPurchaseToTwo": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": { "target": [528,688,16,16] }
-        },
-        "next": ["ConfirmGravelMaterialTwo", "CancelMaterialPurchase"],
-        "post_delay": 500
-    },
-    "ConfirmIronMaterialOne": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买铁矿锤"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^1$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^60$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmGoldMaterialOne": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买金矿镐"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^1$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^60$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmMonsterMaterialOne": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买陈旧拳套"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^1$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^60$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmGravelMaterialOne": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买砂矿铲"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^1$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^60$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmIronMaterialTwo": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买铁矿锤"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^2$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^120$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmGoldMaterialTwo": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买金矿镐"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^2$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^120$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmMonsterMaterialTwo": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买陈旧拳套"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^2$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^120$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
-    },
-    "ConfirmGravelMaterialTwo": {
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [
-                { "recognition": { "type": "OCR", "param": { "roi": [235,320,255,65], "expected": ["购买砂矿铲"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [330,680,60,45], "expected": ["^2$"] } } },
-                { "recognition": { "type": "OCR", "param": { "roi": [510,815,105,45], "expected": ["^120$"] } } }
-            ] }
-        },
-        "action": { "type": "Click", "param": { "target": [370,805,260,65] } },
-        "post_delay": 1000
     },
     "CancelMaterialPurchase": {
         "recognition": {

@@ -19,7 +19,7 @@ def scene_displacement(before, after, swipe):
     expected = int(swipe * 1.85)
     tolerance = max(22, int(abs(expected) * .42))
     shifts = []
-    for y in (805, 850, 885):
+    for y in (748, 780, 805, 850, 885, 918):
         for x in (240, 310, 380, 450, 520):
             left = max(18, x + expected - tolerance)
             right = min(680, x + expected + tolerance + 100)
@@ -93,10 +93,15 @@ def open_home_destination(context, controller, destination):
         if x < 145 or not controller.post_swipe(415, 500, 305, 500, 350).wait().succeeded:
             return False
         time.sleep(.8)
-        following = _capture(controller)
-        if not recognized(context, 'HomeCoordinatePage', following):
-            raise RuntimeError('测量家园位移时页面发生变化')
-        movement = scene_displacement(frame, following, -110)
+        movement = None
+        for _ in range(3):
+            following = _capture(controller)
+            if not recognized(context, 'HomeCoordinatePage', following):
+                raise RuntimeError('测量家园位移时页面发生变化')
+            movement = scene_displacement(frame, following, -110)
+            if movement is not None:
+                break
+            time.sleep(.35)
         if movement is None:
             print(f'[{destination}] 家园位移无法确认，改用原有入口识别', flush=True)
             return False
